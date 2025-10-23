@@ -51,15 +51,37 @@ const commonWords = [
   { word: "usuario", hint: "La persona que utiliza una aplicación o sistema" },
   { word: "middleware", hint: "Software que actúa como intermediario entre diferentes sistemas o componentes" },
   { word: "api", hint: "Un conjunto de funciones y procedimientos para interactuar con un sistema" },
-  { word: "restful", hint: "Un estilo arquitectónico para diseñar servicios web" }
+  { word: "restful", hint: "Un estilo arquitectónico para diseñar servicios web" },
+  { word: "inteligencia", hint: "Capacidad de un sistema para aprender y adaptarse" },
+  { word: "programacion", hint: "Proceso de escribir código para crear software" },
+  { word: "depurador", hint: "Herramienta para identificar y corregir errores" },
+  { word: "base", hint: "Conjunto de datos estructurados para almacenamiento" },
+  { word: "datos", hint: "Información en forma legible para computadoras" },
+  { word: "metodologia", hint: "Conjunto de métodos y técnicas para desarrollar software" },
+  { word: "criptografia", hint: "Técnica para proteger información mediante códigos" },
+  { word: "selenium", hint: "Herramienta para automatizar pruebas web" },
+  { word: "docker", hint: "Plataforma para desarrollar y desplegar aplicaciones" },
+  { word: "kubernetes", hint: "Sistema para gestionar contenedores de aplicaciones" },
+  { word: "github", hint: "Plataforma para alojar y gestionar código fuente" }
 ];
 
 hideAll("#tally span");
 document.querySelector("#new-game a").addEventListener("click", newGame);
 
+document.addEventListener('keydown', (event) => {
+  if(!gameInProcess) return;
+  let key = event.key.toLowerCase();
+  if(key.length === 1 && key >= 'a' && key <= 'z') {
+    let letterKey = document.querySelector(`#${key}`);
+    if(letterKey && !letterKey.classList.contains('finished')) {
+      letterKey.click();
+    }
+  }
+});
+
 function newGame() {
   if (gameInProcess) {
-      aborted();
+    aborted();
   }
   gameInProcess = true;
   masthead.innerText = "Ahorcadito";
@@ -72,142 +94,142 @@ function newGame() {
   resetKeypad();
   maskedAnswer = [];
   for (var i of answer)
-      maskedAnswer.push("_");
+    maskedAnswer.push("_");
   updateDisplayWord();
   hang();
 }
 
 function newRandomWord() {
-    return commonWords[Math.floor(Math.random() * commonWords.length)];
+  return commonWords[Math.floor(Math.random() * commonWords.length)];
 }
 
 function verifyGuess() {
-    var guessedLetter = this.innerText.toLowerCase();
-    if (answer.toLowerCase().includes(guessedLetter)) {
-        for (var i in maskedAnswer) {
-            if (answer[i] == guessedLetter)
-                maskedAnswer[i] = answer[i];
-        }
-        updateDisplayWord();
-        if (maskedAnswer.includes("_") == false) {
-            escaped();
-        }
-        this.classList.toggle("correct-letter", true);
-        this.removeEventListener("click", verifyGuess);
-    } else {
-        this.classList.toggle("incorrect-letter", true);
-        this.removeEventListener("click", verifyGuess);
-        wrongGuesses++;
-        hang();
+  var guessedLetter = this.innerText.toLowerCase();
+  if (answer.toLowerCase().includes(guessedLetter)) {
+    for (var i in maskedAnswer) {
+      if (answer[i] == guessedLetter)
+        maskedAnswer[i] = answer[i];
     }
+    updateDisplayWord();
+    if (maskedAnswer.includes("_") == false) {
+      escaped();
+    }
+    this.classList.toggle("correct-letter", true);
+    this.removeEventListener("click", verifyGuess);
+  } else {
+    this.classList.toggle("incorrect-letter", true);
+    this.removeEventListener("click", verifyGuess);
+    wrongGuesses++;
+    hang();
+  }
 }
 
 function updateDisplayWord() {
-    var display = "";
-    for (var i of maskedAnswer)
-        display += i + " ";
-    display.slice(0, -1);
-    document.querySelector("#guessing").textContent = display;
+  var display = "";
+  for (var i of maskedAnswer)
+    display += i + " ";
+  display.slice(0, -1);
+  document.querySelector("#guessing").textContent = display;
 }
 
 function aborted() {
-    abortions++;
-    document.querySelector("#abortions-count").innerText = abortions;
-    unhideAll(".abortions");
+  abortions++;
+  document.querySelector("#abortions-count").innerText = abortions;
+  unhideAll(".abortions");
 }
 
 function hang() {
-    switch (wrongGuesses) {
-        case 0:
-            hideAll("svg *");
-            break;
-        case 1:
-            unhideAll(".gallows");
-            break;
-        case 2:
-            unhide("#head");
-            break;
-        case 3:
-            unhide("#body");
-            break;
-        case 4:
-            unhide("#left-arm");
-            break;
-        case 5:
-            unhide("#right-arm");
-            break;
-        case 6:
-            unhide("#left-leg");
-            break;
-        case 7:
-            unhide("#right-leg");
-            hanged();
-            break;
-        default:
-            newGame();
-    }
+  switch (wrongGuesses) {
+    case 0:
+      hideAll("svg *");
+      break;
+    case 1:
+      unhideAll(".gallows");
+      break;
+    case 2:
+      unhide("#head");
+      break;
+    case 3:
+      unhide("#body");
+      break;
+    case 4:
+      unhide("#left-arm");
+      break;
+    case 5:
+      unhide("#right-arm");
+      break;
+    case 6:
+      unhide("#left-leg");
+      break;
+    case 7:
+      unhide("#right-leg");
+      hanged();
+      break;
+    default:
+      newGame();
+  }
 }
 
 function hanged() {
-    gameInProcess = false;
-    masthead.innerText = "¡Estás ahorcado!";
-    masthead.setAttribute("status", "hanged");
-    losses++;
-    removeAllListeners();
-    unhideAll(".losses");
-    document.querySelector("#losses-count").innerText = losses;
-    var display = "";
-    for (var i of answer)
-        display += i + " ";
-    display.slice(0, -1);
-    document.querySelector("#guessing").textContent = display;
+  gameInProcess = false;
+  masthead.innerText = "¡Estás ahorcado!";
+  masthead.setAttribute("status", "hanged");
+  losses++;
+  removeAllListeners();
+  unhideAll(".losses");
+  document.querySelector("#losses-count").innerText = losses;
+  var display = "";
+  for (var i of answer)
+    display += i + " ";
+  display.slice(0, -1);
+  document.querySelector("#guessing").textContent = display;
 }
 
 function escaped() {
-    gameInProcess = false;
-    masthead.innerText = "¡Escapaste!";
-    masthead.setAttribute("status", "escaped");
-    wins++;
-    removeAllListeners();
-    unhideAll(".wins");
-    document.querySelector("#wins-count").innerText = wins;
+  gameInProcess = false;
+  masthead.innerText = "¡Escapaste!";
+  masthead.setAttribute("status", "escaped");
+  wins++;
+  removeAllListeners();
+  unhideAll(".wins");
+  document.querySelector("#wins-count").innerText = wins;
 }
 
 function removeAllListeners() {
-    for (let i of document.querySelectorAll("#keypad a")) {
-        i.removeEventListener("click", verifyGuess);
-        i.classList.toggle("finished", true);
-    }
+  for (let i of document.querySelectorAll("#keypad a")) {
+    i.removeEventListener("click", verifyGuess);
+    i.classList.toggle("finished", true);
+  }
 }
 
 function resetKeypad() {
-    for (var i of document.querySelectorAll("#keypad div"))
-        i.innerText = "";
-    populateRow(1, "QWERTYUIOP");
-    populateRow(2, "ASDFGHJKL");
-    populateRow(3, "ZXCVBNM");
+  for (var i of document.querySelectorAll("#keypad div"))
+    i.innerText = "";
+  populateRow(1, "QWERTYUIOP");
+  populateRow(2, "ASDFGHJKL");
+  populateRow(3, "ZXCVBNM");
 }
 
 function populateRow(rowNumber, rowLetters) {
-    for (let i of rowLetters) {
-        let key = document.createElement("a");
-        key.id = i.toLowerCase();
-        key.append(i);
-        key.addEventListener("click", verifyGuess);
-        document.querySelector("#keypad--row" + rowNumber).append(key);
-    }
+  for (let i of rowLetters) {
+    let key = document.createElement("a");
+    key.id = i.toLowerCase();
+    key.append(i);
+    key.addEventListener("click", verifyGuess);
+    document.querySelector("#keypad--row" + rowNumber).append(key);
+  }
 }
 
 function unhide(targetElement) {
-    document.querySelector(targetElement).classList.toggle("hidden", false);
+  document.querySelector(targetElement).classList.toggle("hidden", false);
 }
 
 function hideAll(targetElements) {
-    for (let i of document.querySelectorAll(targetElements))
-        i.classList.toggle("hidden", true);
+  for (let i of document.querySelectorAll(targetElements))
+    i.classList.toggle("hidden", true);
 }
 
 function unhideAll(targetElements) {
-    for (let i of document.querySelectorAll(targetElements))
-        i.classList.toggle("hidden", false);
+  for (let i of document.querySelectorAll(targetElements))
+    i.classList.toggle("hidden", false);
 }
